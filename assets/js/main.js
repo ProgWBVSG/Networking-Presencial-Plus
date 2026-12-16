@@ -263,3 +263,32 @@ if (sub) {
   sub.addEventListener('mouseenter', () => setOpen(true));
   sub.addEventListener('mouseleave', () => setOpen(false));
 }
+
+// ---------- Aviso de cookies ----------
+// No bloquea la página. Si la persona elige "Rechazar", Analytics se apaga y se borran sus cookies.
+(function () {
+  const KEY = 'np-cookies';
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+  const box = document.createElement('div');
+  box.className = 'cookies';
+  box.setAttribute('role', 'region');
+  box.setAttribute('aria-label', 'Aviso de cookies');
+  box.innerHTML = '<p><strong>Cuidamos la privacidad.</strong> Utilizamos cookies de Google Analytics para mejorar el sitio. No se solicitan datos personales ni se usan con fines publicitarios.</p>'
+    + '<div class="cookies__actions"><button type="button" class="cookies__no">Rechazar</button><button type="button" class="cookies__ok">Aceptar</button></div>';
+  const choose = (value) => {
+    try { localStorage.setItem(KEY, value); } catch (e) { /* modo privado */ }
+    if (value === 'no') {
+      window['ga-disable-G-LLSG6J7QPC'] = true;
+      const host = location.hostname.replace(/^www\./, '');
+      ['_ga', '_ga_LLSG6J7QPC'].forEach((name) => {
+        ['', `; domain=.${host}`].forEach((domain) => { document.cookie = `${name}=; Max-Age=0; path=/${domain}`; });
+      });
+    }
+    box.remove();
+    document.body.classList.remove('has-cookies');
+  };
+  box.querySelector('.cookies__ok').addEventListener('click', () => choose('ok'));
+  box.querySelector('.cookies__no').addEventListener('click', () => choose('no'));
+  document.body.appendChild(box);
+  document.body.classList.add('has-cookies');
+})();
