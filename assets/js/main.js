@@ -21,7 +21,8 @@ function waLink(message, to) {
 
 function trackLead(source) {
   if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: source });
-  if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: 'whatsapp_click', source });
+  // Google Analytics: cada clic a WhatsApp cuenta como oportunidad de venta
+  if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { source });
 }
 
 // Botón "Ingresar": va al acceso de miembros si está cargado; si no, a WhatsApp
